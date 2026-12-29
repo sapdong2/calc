@@ -776,6 +776,14 @@
           <button class="preset-chip" data-dtfmt="HHMM">시분 (1205)</button>
           <button class="preset-chip" data-dtfmt="YYYYMMDD">년월일 (20261229)</button>
         </div>
+        <div class="field-label" style="margin-top:12px;">시간 보정 (공개 타이밍용)</div>
+        <div class="preset-row">
+          <button class="preset-chip" data-toff="auto">스마트 자동 (45초↑ +1분)</button>
+          <button class="preset-chip" data-toff="0">정각 (0분)</button>
+          <button class="preset-chip" data-toff="1">항상 +1분</button>
+          <button class="preset-chip" data-toff="2">항상 +2분</button>
+        </div>
+        <div class="arm-sub" style="margin-top:6px;">예: 17분 50초에 누르면 자동으로 <strong>18분</strong>으로 찍혀서 관객에게 공개할 때 딱 맞아요!</div>
       </div>
 
       <div class="field-label">세부 옵션</div>
@@ -822,7 +830,8 @@
     autoDisarm: "calc_magic_autodisarm", // '1' | '0'
     hintDot: "calc_magic_hintdot",    // '1' | '0'
     hijackUseNow: "calc_magic_hijack_now", // '1' | '0'
-    theme: "calc_magic_theme"              // 'iphone' | 'galaxy'
+    theme: "calc_magic_theme",             // 'iphone' | 'galaxy'
+    timeOffset: "calc_magic_time_offset"   // 'auto' | '0' | '1' | '2'
   };
 
   function readSetting(key, fallback) {
@@ -849,7 +858,8 @@
     autoDisarm: readSetting(KEYS.autoDisarm, "1") === "1",
     hintDot: readSetting(KEYS.hintDot, "1") === "1",
     hijackUseNow: readSetting(KEYS.hijackUseNow, "1") === "1",
-    theme: readSetting(KEYS.theme, "iphone")
+    theme: readSetting(KEYS.theme, "iphone"),
+    timeOffset: readSetting(KEYS.timeOffset, "auto")
   };
 
   function applyTheme(theme) {
@@ -903,7 +913,14 @@
   }
 
   function getNowCode(fmt) {
-    const d = new Date();
+    const raw = new Date();
+    let addMin = 0;
+    if (cfg.timeOffset === "auto") {
+      if (raw.getSeconds() >= 45) addMin = 1;
+    } else {
+      addMin = Number(cfg.timeOffset) || 0;
+    }
+    const d = new Date(raw.getTime() + addMin * 60000);
     const yyyy = d.getFullYear();
     const mm = pad2(d.getMonth() + 1);
     const dd = pad2(d.getDate());
@@ -1351,6 +1368,11 @@
       btn.style.color = btn.dataset.dtfmt === cfg.dtfmt ? "#d4b87a" : "rgba(255,255,255,0.85)";
     });
 
+    document.querySelectorAll("[data-toff]").forEach(btn => {
+      btn.style.borderColor = btn.dataset.toff === cfg.timeOffset ? "#d4b87a" : "rgba(255,255,255,0.12)";
+      btn.style.color = btn.dataset.toff === cfg.timeOffset ? "#d4b87a" : "rgba(255,255,255,0.85)";
+    });
+
     autoDisarmSwitch.classList.toggle("on", cfg.autoDisarm);
     autoDisarmSwitch.setAttribute("aria-checked", String(cfg.autoDisarm));
     hintDotSwitch.classList.toggle("on", cfg.hintDot);
@@ -1414,6 +1436,14 @@
     });
   });
 
+  document.querySelectorAll("[data-toff]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      cfg.timeOffset = btn.dataset.toff;
+      resetHijack();
+      syncSheetUI();
+    });
+  });
+
   hijackNowSwitch.addEventListener("click", () => {
     cfg.hijackUseNow = !cfg.hijackUseNow;
     resetHijack();
@@ -1449,6 +1479,7 @@
     writeSetting(KEYS.hintDot, cfg.hintDot ? "1" : "0");
     writeSetting(KEYS.hijackUseNow, cfg.hijackUseNow ? "1" : "0");
     writeSetting(KEYS.theme, cfg.theme);
+    writeSetting(KEYS.timeOffset, cfg.timeOffset);
     applyTheme(cfg.theme);
     resetHijack();
     closeSecretSettings();
