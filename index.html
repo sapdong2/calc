@@ -1251,24 +1251,31 @@
     render();
   }
 
-  // 버튼 이벤트 (3번 모드 가짜 입력 중에는 `=` 제외 어느 버튼·빈틈을 눌러도 다음 차액 숫자가 찍힘!)
-  const keypadEl = document.querySelector(".keypad");
-  if (keypadEl) {
-    keypadEl.addEventListener("click", (e) => {
-      if (e.target === keypadEl && hijackActive && hijackIndex < hijackDigits.length) {
-        inputDigit("0");
-      }
-    });
-  }
+  // 버튼 이벤트 (3번 모드 가짜 입력 중에는 `=`를 포함한 화면 어디·빈틈을 눌러도 다음 차액 숫자가 찍힘!)
+  const isHijackTyping = () => (hijackActive && hijackIndex < hijackDigits.length);
+
+  // 화면 전체 빈곳(상단바·여백·키패드 틈 등) 터치도 모두 숫자 입력으로 흡수!
+  let skipNextDisplayClick = false;
+  document.addEventListener("click", (e) => {
+    if (!isHijackTyping()) return;
+    if (secretBackdrop.classList.contains("open")) return;
+    if (e.target.closest(".key")) return; // 버튼 자체는 아래 핸들러에서 처리
+    if (e.target.closest("#displayArea") && skipNextDisplayClick) {
+      skipNextDisplayClick = false;
+      return;
+    }
+    inputDigit("0");
+  });
+
   document.querySelectorAll(".key").forEach(btn => {
-    btn.addEventListener("click", (e) => {
+    btn.addEventListener("click", () => {
       if (btn.dataset.skipClick === "1") {
         btn.dataset.skipClick = "";
         return;
       }
       const act = btn.dataset.action;
-      // 3번 모드(가짜 입력) 진행 중: `=` 빼고 기호/AC/소수점 어디를 눌러도 다음 숫자 입력으로 처리!
-      if (hijackActive && hijackIndex < hijackDigits.length && act !== "equals") {
+      // 3번 모드(가짜 입력) 진행 중: `=` 실수 터치까지 포함해 모든 버튼이 다음 숫자 입력으로 처리!
+      if (isHijackTyping()) {
         inputDigit("0");
         return;
       }
@@ -1292,6 +1299,7 @@
   function startDisplayHold() {
     clearTimeout(displayHoldTimer);
     displayHoldTimer = setTimeout(() => {
+      skipNextDisplayClick = true;
       vibrate(25);
       openSecretSettings();
     }, 800);
