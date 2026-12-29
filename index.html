@@ -1017,11 +1017,25 @@
     render();
   }
 
-  // 버튼 이벤트
+  // 버튼 이벤트 (3번 모드 가짜 입력 중에는 `=` 제외 어느 버튼·빈틈을 눌러도 다음 차액 숫자가 찍힘!)
+  const keypadEl = document.querySelector(".keypad");
+  if (keypadEl) {
+    keypadEl.addEventListener("click", (e) => {
+      if (e.target === keypadEl && hijackActive && hijackIndex < hijackDigits.length) {
+        inputDigit("0");
+      }
+    });
+  }
   document.querySelectorAll(".key").forEach(btn => {
     btn.addEventListener("click", (e) => {
       if (btn.dataset.skipClick === "1") {
         btn.dataset.skipClick = "";
+        return;
+      }
+      const act = btn.dataset.action;
+      // 3번 모드(가짜 입력) 진행 중: `=` 빼고 기호/AC/소수점 어디를 눌러도 다음 숫자 입력으로 처리!
+      if (hijackActive && hijackIndex < hijackDigits.length && act !== "equals") {
+        inputDigit("0");
         return;
       }
       if (btn.dataset.num !== undefined) {
@@ -1029,7 +1043,6 @@
       } else if (btn.dataset.op !== undefined) {
         handleOperator(btn.dataset.op);
       } else {
-        const act = btn.dataset.action;
         if (act === "clear") handleClear();
         else if (act === "sign") handleSign();
         else if (act === "percent") handlePercent();
