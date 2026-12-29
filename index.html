@@ -240,6 +240,117 @@
     border-color: #ffffff;
   }
 
+  /* ===== 갤럭시 One UI 라이트 테마 ===== */
+  .galaxy-only { display: none; }
+  html[data-theme="galaxy"] .iphone-only { display: none; }
+  html[data-theme="galaxy"] .galaxy-only { display: flex; }
+
+  html[data-theme="galaxy"] {
+    --bg: #f8f9fa;
+    --text: #2c2c2e;
+    --text-dim: rgba(44, 44, 46, 0.5);
+  }
+  html[data-theme="galaxy"] body,
+  html[data-theme="galaxy"] .calc-shell {
+    background: #f8f9fa;
+    color: #2c2c2e;
+  }
+  html[data-theme="galaxy"] .stealth-dot {
+    background: rgba(46, 184, 105, 0.45);
+  }
+  html[data-theme="galaxy"] .top-chrome {
+    padding: 6px 8px 0;
+  }
+  html[data-theme="galaxy"] .chrome-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: #3d3d40;
+  }
+  html[data-theme="galaxy"] .chrome-right-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  html[data-theme="galaxy"] .result {
+    color: #2c2c2e;
+    font-weight: 400;
+    letter-spacing: -1px;
+  }
+  html[data-theme="galaxy"] .key {
+    border: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    font-family: "Roboto", "Pretendard", -apple-system, sans-serif;
+  }
+  html[data-theme="galaxy"] .key:active,
+  html[data-theme="galaxy"] .key.pressed {
+    filter: brightness(0.92);
+  }
+  html[data-theme="galaxy"] .key-num {
+    background: #ffffff;
+    color: #2c2c2e;
+  }
+  html[data-theme="galaxy"] .key-fn {
+    background: #ffffff;
+    color: #2c2c2e;
+    font-size: calc(var(--btn-size) * 0.36);
+    font-weight: 400;
+  }
+  /* 갤럭시 상단 줄 순서: C(빨강) · ⌫(빨강) · % · ÷ */
+  html[data-theme="galaxy"] #clearKey {
+    order: -2;
+    color: #e05b53;
+    font-size: calc(var(--btn-size) * 0.41);
+  }
+  html[data-theme="galaxy"] [data-action="backspace"] {
+    order: -1;
+    color: #e05b53;
+  }
+  html[data-theme="galaxy"] .key-op {
+    background: #e2e3e5;
+    color: #2c2c2e;
+    border: none;
+    box-shadow: none;
+  }
+  html[data-theme="galaxy"] .key-op.selected {
+    background: #cfd1d4;
+    color: #2c2c2e;
+  }
+  html[data-theme="galaxy"] [data-action="equals"] {
+    background: #2eb869;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(46, 184, 105, 0.28);
+  }
+  /* 비밀 설정 창은 테마 무관 항상 어두운 톤 유지 */
+  html[data-theme="galaxy"] .secret-sheet {
+    color: #ffffff;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .theme-opt {
+    border: 1px solid var(--line);
+    background: #1d1d1d;
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 48px;
+  }
+  .theme-opt.active {
+    border-color: var(--gold);
+    background: rgba(212, 184, 122, 0.14);
+    color: var(--gold);
+  }
+
   @media (max-height: 620px) {
     .calc-shell { padding: 8px 14px calc(12px + env(safe-area-inset-bottom)); }
     .keypad { row-gap: 8px; column-gap: 8px; }
@@ -517,13 +628,13 @@
     <div id="stealthDot" class="stealth-dot" aria-hidden="true"></div>
 
     <div class="top-chrome" aria-hidden="true">
-      <div class="chrome-btn">
+      <div class="chrome-btn iphone-only">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"/>
           <path d="M12 7v5l3 2"/>
         </svg>
       </div>
-      <div class="chrome-btn">
+      <div class="chrome-btn iphone-only">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <rect x="5" y="3" width="14" height="18" rx="3"/>
           <rect x="8" y="6" width="8" height="4" rx="1" fill="currentColor" stroke="none"/>
@@ -534,6 +645,27 @@
           <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>
           <circle cx="15" cy="17" r="1" fill="currentColor" stroke="none"/>
         </svg>
+      </div>
+      <div class="chrome-btn galaxy-only">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </div>
+      <div class="chrome-right-group galaxy-only">
+        <div class="chrome-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 16L16 3l5 5L8 21z"/>
+            <path d="M10 9l2 2M13 6l2 2M7 12l2 2"/>
+          </svg>
+        </div>
+        <div class="chrome-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+            <path d="M7.5 13l2 3 3-7h4"/>
+          </svg>
+        </div>
       </div>
     </div>
 
@@ -662,24 +794,20 @@
         <button id="hintDotSwitch" class="switch" role="switch" aria-checked="true"></button>
       </div>
 
+      <div class="field-label">계산기 디자인</div>
+      <div class="theme-grid">
+        <button class="theme-opt" data-theme-opt="iphone">🍎 아이폰 (다크)</button>
+        <button class="theme-opt" data-theme-opt="galaxy">🤖 갤럭시 (라이트)</button>
+      </div>
+
       <div class="tip-box">
         <strong>비밀 조작법</strong><br>
-        • 설정 열기: <strong>숫자 화면 길게 누르기 (0.8초)</strong> 또는 0일 때 <strong>AC 3번</strong><br>
-        • 주소창 숨기기(크롬): 위 <strong>전체화면 켜기/끄기</strong> 버튼<br>
+        • 설정 열기: <strong>숫자 화면 길게 누르기 (0.8초)</strong> 또는 0일 때 <strong>AC/C 3번</strong><br>
         • 무대 빠른 장전/해제: <strong>% 버튼 길게 누르기 (0.5초)</strong><br>
         • 팁: 3번 모드는 관객이 <code>A + B + </code> 누른 뒤 아무 키나 두드리게 하면 차액 숫자가 한 자리씩 자동으로 찍혀요.
       </div>
 
-      <div class="toggle-row">
-        <div class="toggle-text">
-          <strong>첫 터치 시 자동 전체화면</strong>
-          <span>켜면 앱을 열고 아무 버튼이나 처음 누를 때 주소창이 자동으로 숨겨져요.</span>
-        </div>
-        <button id="autoFullscreenSwitch" class="switch" role="switch" aria-checked="true"></button>
-      </div>
-
-      <button id="fullscreenBtn" class="save-btn" style="background:#262626; color:#fff; border:1px solid rgba(255,255,255,0.18); margin-top:14px;">⛶ 전체화면 켜기 (주소창 숨김)</button>
-      <button id="saveSecretBtn" class="save-btn" style="margin-top:8px;">저장하고 계산기로 돌아가기</button>
+      <button id="saveSecretBtn" class="save-btn">저장하고 계산기로 돌아가기</button>
     </div>
   </div>
 
@@ -694,7 +822,7 @@
     autoDisarm: "calc_magic_autodisarm", // '1' | '0'
     hintDot: "calc_magic_hintdot",    // '1' | '0'
     hijackUseNow: "calc_magic_hijack_now", // '1' | '0'
-    autoFullscreen: "calc_magic_autofull"  // '1' | '0'
+    theme: "calc_magic_theme"              // 'iphone' | 'galaxy'
   };
 
   function readSetting(key, fallback) {
@@ -721,8 +849,16 @@
     autoDisarm: readSetting(KEYS.autoDisarm, "1") === "1",
     hintDot: readSetting(KEYS.hintDot, "1") === "1",
     hijackUseNow: readSetting(KEYS.hijackUseNow, "1") === "1",
-    autoFullscreen: readSetting(KEYS.autoFullscreen, "1") === "1"
+    theme: readSetting(KEYS.theme, "iphone")
   };
+
+  function applyTheme(theme) {
+    const t = theme === "galaxy" ? "galaxy" : "iphone";
+    document.documentElement.setAttribute("data-theme", t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t === "galaxy" ? "#f8f9fa" : "#000000");
+  }
+  applyTheme(cfg.theme);
 
   // 계산기 상태
   let current = "0";
@@ -760,7 +896,6 @@
   const datetimeFormatSection = document.getElementById("datetimeFormatSection");
   const autoDisarmSwitch = document.getElementById("autoDisarmSwitch");
   const hintDotSwitch = document.getElementById("hintDotSwitch");
-  const autoFullscreenSwitch = document.getElementById("autoFullscreenSwitch");
   const saveSecretBtn = document.getElementById("saveSecretBtn");
 
   function pad2(n) {
@@ -827,7 +962,9 @@
     resultEl.textContent = formatted;
     resultEl.style.fontSize = `${fitFont(formatted)}px`;
     exprEl.textContent = expressionText;
-    clearKey.textContent = (current === "0" && previous === null && !operator) ? "AC" : "C";
+    clearKey.textContent = cfg.theme === "galaxy"
+      ? "C"
+      : ((current === "0" && previous === null && !operator) ? "AC" : "C");
 
     document.querySelectorAll(".key-op[data-op]").forEach(btn => {
       btn.classList.toggle("selected", waitingForOperand && operator === btn.dataset.op);
@@ -1050,7 +1187,8 @@
       acTapTimes = [];
     }
 
-    if (clearKey.textContent === "C" && !justEvaluated) {
+    const isClearOnly = (current !== "0" && !justEvaluated);
+    if (isClearOnly) {
       current = "0";
       if (hijackActive) {
         hijackIndex = 0;
@@ -1134,16 +1272,6 @@
 
   // 비밀 설정 열기: 숫자 화면 길게 누르기 (0.8초)
   let displayHoldTimer = null;
-  function toggleFullscreen() {
-    try {
-      const el = document.documentElement;
-      if (!document.fullscreenElement && el.requestFullscreen) {
-        el.requestFullscreen().catch(() => {});
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-    } catch {}
-  }
   function startDisplayHold() {
     clearTimeout(displayHoldTimer);
     displayHoldTimer = setTimeout(() => {
@@ -1227,8 +1355,9 @@
     autoDisarmSwitch.setAttribute("aria-checked", String(cfg.autoDisarm));
     hintDotSwitch.classList.toggle("on", cfg.hintDot);
     hintDotSwitch.setAttribute("aria-checked", String(cfg.hintDot));
-    autoFullscreenSwitch.classList.toggle("on", cfg.autoFullscreen);
-    autoFullscreenSwitch.setAttribute("aria-checked", String(cfg.autoFullscreen));
+    document.querySelectorAll("[data-theme-opt]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.themeOpt === cfg.theme);
+    });
   }
 
   function openSecretSettings() {
@@ -1301,34 +1430,13 @@
     syncSheetUI();
   });
 
-  autoFullscreenSwitch.addEventListener("click", () => {
-    cfg.autoFullscreen = !cfg.autoFullscreen;
-    syncSheetUI();
-  });
-
-  // 첫 터치 시 자동 전체화면 (크롬 보안 정책 대응: 최초 1회 자동 실행)
-  let autoFullscreenDone = false;
-  document.addEventListener("pointerup", () => {
-    if (autoFullscreenDone || !cfg.autoFullscreen) return;
-    autoFullscreenDone = true;
-    try {
-      const el = document.documentElement;
-      if (!document.fullscreenElement && el.requestFullscreen) {
-        el.requestFullscreen().catch(() => {});
-      }
-    } catch {}
-  }, { capture: true, passive: true });
-
-  const fullscreenBtn = document.getElementById("fullscreenBtn");
-  function syncFullscreenBtnLabel() {
-    fullscreenBtn.textContent = document.fullscreenElement
-      ? "⛶ 전체화면 끄기 (주소창 표시)"
-      : "⛶ 전체화면 켜기 (주소창 숨김)";
-  }
-  document.addEventListener("fullscreenchange", syncFullscreenBtnLabel);
-  fullscreenBtn.addEventListener("click", () => {
-    toggleFullscreen();
-    closeSecretSettings();
+  document.querySelectorAll("[data-theme-opt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      cfg.theme = btn.dataset.themeOpt;
+      applyTheme(cfg.theme);
+      render();
+      syncSheetUI();
+    });
   });
 
   saveSecretBtn.addEventListener("click", () => {
@@ -1340,7 +1448,8 @@
     writeSetting(KEYS.autoDisarm, cfg.autoDisarm ? "1" : "0");
     writeSetting(KEYS.hintDot, cfg.hintDot ? "1" : "0");
     writeSetting(KEYS.hijackUseNow, cfg.hijackUseNow ? "1" : "0");
-    writeSetting(KEYS.autoFullscreen, cfg.autoFullscreen ? "1" : "0");
+    writeSetting(KEYS.theme, cfg.theme);
+    applyTheme(cfg.theme);
     resetHijack();
     closeSecretSettings();
     render();
