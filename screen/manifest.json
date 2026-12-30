@@ -1,8 +1,9 @@
 {
+  "id": "/calc/screen/app",
   "name": "스크린",
   "short_name": "스크린",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/calc/screen/",
+  "scope": "/calc/screen/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#000000",
