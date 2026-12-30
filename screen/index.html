@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="스크린" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>스크린</title>
+  <style>
+    :root {
+      --bg-color: #000000;
+      --accent: #f5b700;
+      --surface: #161619;
+      --surface-2: #222227;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-color);
+      color: var(--text);
+      font-family: var(--font);
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .stage.bg-table {
+      background:
+        radial-gradient(circle at 50% 45%, #232c28 0%, #101613 65%, #070a08 100%);
+    }
+
+    /* Invisible long-press zone at top center for Secret Settings */
+    .secret-hotspot {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 190px;
+      height: max(84px, calc(env(safe-area-inset-top) + 64px));
+      z-index: 30;
+    }
+
+    .tiny-tip {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+      z-index: 25;
+    }
+    .tiny-tip.hidden {
+      opacity: 0;
+    }
+
+    .prop-wrap {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+      z-index: 10;
+      cursor: grab;
+      transition: opacity 0.2s ease;
+    }
+
+    .prop-wrap:active {
+      cursor: grabbing;
+    }
+
+    .prop-wrap.vanished {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Real Photo Coin */
+    .photo-coin {
+      position: relative;
+      border-radius: 50%;
+      filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.65)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+      overflow: hidden;
+    }
+
+    .photo-coin img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Subtle dynamic light glare sweep over real coin */
+    .photo-coin::after {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: linear-gradient(120deg, transparent 36%, rgba(255, 255, 255, 0.24) 48%, rgba(255, 255, 255, 0.05) 54%, transparent 65%);
+      transform: translateX(var(--glare, 0px)) rotate(12deg);
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    /* Real Photo Card (Back or Ace of Spades) */
+    .photo-card {
+      position: relative;
+      border-radius: 5.5% / 3.9%;
+      overflow: hidden;
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.68),
+        0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Authentic Bicycle-style Poker Face (2~10, A♥♦♣, J/Q/K) */
+    .poker-card {
+      position: relative;
+      border-radius: 5.5% / 3.9%;
+      background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.015) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.015) 0 1px, transparent 1px 3px),
+        linear-gradient(160deg, #ffffff 0%, #f6f5f0 100%);
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.68),
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      color: #161618;
+      font-family: Georgia, "Times New Roman", serif;
+      overflow: hidden;
+    }
+
+    .poker-card.red {
+      color: #c11f26;
+    }
+
+    .corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 14%;
+      line-height: 0.92;
+      font-weight: 700;
+    }
+    .corner.tl {
+      top: 4.2%;
+      left: 2.2%;
+    }
+    .corner.br {
+      bottom: 4.2%;
+      right: 2.2%;
+      transform: rotate(180deg);
+    }
+    .corner-rank {
+      font-size: 0.125em;
+      letter-spacing: -0.06em;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+    .corner-rank.ten {
+      letter-spacing: -0.14em;
+      font-size: 0.112em;
+    }
+    .corner-suit {
+      font-size: 0.095em;
+      margin-top: 0.12em;
+    }
+
+    .pip-layer {
+      position: absolute;
+      inset: 10.5% 15.5%;
+    }
+
+    .pip {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 0.175em;
+      line-height: 1;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+    .pip.inv {
+      transform: translate(-50%, -50%) rotate(180deg);
+    }
+    .pip.ace-big {
+      font-size: 0.42em;
+    }
+
+    /* Classic Bordered Court Frame (J/Q/K) */
+    .court-frame {
+      position: absolute;
+      inset: 10.5% 15%;
+      border: 2px solid #2b2b30;
+      border-radius: 3px;
+      background:
+        repeating-linear-gradient(45deg, rgba(193, 31, 38, 0.04) 0 4px, transparent 4px 8px),
+        linear-gradient(180deg, #fffef9 0%, #f5f0e2 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8% 6%;
+      box-shadow: inset 0 0 0 2px rgba(212, 175, 55, 0.45);
+    }
+    .court-half {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      line-height: 1;
+    }
+    .court-half.inv {
+      transform: rotate(180deg);
+    }
+    .court-crown {
+      font-size: 0.14em;
+      color: #b58d1e;
+    }
+    .court-letter {
+      font-size: 0.24em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .court-suit {
+      font-size: 0.16em;
+    }
+    .court-divider {
+      width: 78%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, #b58d1e, transparent);
+    }
+
+    /* Black & Gold Back (fallback) */
+    .back-gold {
+      position: relative;
+      border-radius: 5.5% / 3.9%;
+      background:
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.08) 0 6px, transparent 6px 12px),
+        radial-gradient(circle at 50% 50%, #241f18 0%, #0b0a08 100%);
+      border: 8px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 2px rgba(212, 175, 55, 0.65);
+    }
+    .back-gold-inner {
+      width: 80%;
+      height: 84%;
+      border-radius: 6px;
+      border: 2px solid rgba(212, 175, 55, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e8c766;
+      font-size: 0.22em;
+    }
+
+    /* Secret Settings Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.66);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px 16px max(22px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      touch-action: pan-y;
+    }
+    .sheet * { touch-action: pan-y; }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .btn-close {
+      min-width: 56px;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sec-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sec-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .row { display: grid; gap: 8px; }
+    .row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .seg-btn {
+      min-height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #161206;
+      border-color: var(--accent);
+    }
+    .seg-btn.suit-red.active {
+      background: #e11d48;
+      color: #fff;
+      border-color: #e11d48;
+    }
+    select.styled-select {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #141417;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 0 12px;
+    }
+    .slider-wrap { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); height: 28px; }
+    .slider-val {
+      min-width: 48px;
+      text-align: right;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .file-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border-radius: 11px;
+      border: 1px dashed rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hidden-file { display: none; }
+    .sheet-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    @media (min-width: 720px) {
+      .modal-backdrop { align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="secret-hotspot" id="secretHotspot"></div>
+    <div class="prop-wrap" id="propWrap">
+      <div id="propHost"></div>
+    </div>
+    <div class="tiny-tip" id="tinyTip">상단 가운데 0.8초 길게 눌러 설정 · 밀어서 꺼내기</div>
+  </div>
+
+  <!-- Secret Settings Drawer -->
+  <div class="modal-backdrop" id="secretModal" role="dialog" aria-modal="true" aria-label="비밀 설정">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 class="sheet-title">🪙🃏 스크린 매직 설정</h2>
+        <button type="button" class="btn-close" id="closeModalBtn">닫기</button>
+      </div>
+
+      <div class="sec-box">
+        <div class="sec-label">모드 전환</div>
+        <div class="row cols-2" id="modeGroup">
+          <button type="button" class="seg-btn" data-mode="coin">🪙 한국 동전</button>
+          <button type="button" class="seg-btn" data-mode="card">🃏 바이시클 카드</button>
+        </div>
+      </div>
+
+      <!-- Coin options -->
+      <div class="sec-box" id="coinBox">
+        <div class="sec-label">실제 한국 동전 (지름 비율 자동 반영)</div>
+        <div class="row cols-3" id="coinTypeGroup">
+          <button type="button" class="seg-btn" data-coin="500">500원</button>
+          <button type="button" class="seg-btn" data-coin="100">100원</button>
+          <button type="button" class="seg-btn" data-coin="50">50원</button>
+        </div>
+      </div>
+
+      <!-- Card options -->
+      <div class="sec-box" id="cardBox" style="display:none;">
+        <div class="sec-label">카드 선택 (바이시클 정통 배열 · A♠/J·Q·K 실제 그림)</div>
+        <div class="row cols-4" id="suitGroup">
+          <button type="button" class="seg-btn" data-suit="S">♠</button>
+          <button type="button" class="seg-btn suit-red" data-suit="H">♥</button>
+          <button type="button" class="seg-btn suit-red" data-suit="D">♦</button>
+          <button type="button" class="seg-btn" data-suit="C">♣</button>
+        </div>
+        <select class="styled-select" id="rankSelect"></select>
+        <div class="sec-label">시작 면 &amp; 바이시클 뒷면</div>
+        <div class="row cols-2" id="faceGroup">
+          <button type="button" class="seg-btn" data-face="front">앞면</button>
+          <button type="button" class="seg-btn" data-face="back">뒷면</button>
+        </div>
+        <div class="row cols-3" id="backGroup">
+          <button type="button" class="seg-btn" data-back="red">라이더 레드</button>
+          <button type="button" class="seg-btn" data-back="blue">라이더 블루</button>
+          <button type="button" class="seg-btn" data-back="gold">블랙·골드</button>
+        </div>
+      </div>
+
+      <div class="sec-box">
+        <div class="sec-label">크기 조절 (실제 동전·카드를 화면에 대고 정확히 맞추기)</div>
+        <div class="slider-wrap">
+          <input type="range" id="sizeSlider" min="60" max="155" step="2" />
+          <span class="slider-val" id="sizeVal">100%</span>
+        </div>
+      </div>
+
+      <div class="sec-box">
+        <div class="sec-label">배경 화면</div>
+        <div class="row cols-3" id="bgGroup">
+          <button type="button" class="seg-btn" data-bg="black">순수 블랙</button>
+          <button type="button" class="seg-btn" data-bg="table">다크 테이블</button>
+          <button type="button" class="seg-btn" data-bg="photo">내 사진</button>
+        </div>
+        <label class="file-label" for="bgFileInput">📷 홈 화면 스크린샷 · 배경 사진 올리기</label>
+        <input class="hidden-file" type="file" id="bgFileInput" accept="image/*" />
+      </div>
+
+      <div class="sec-box">
+        <div class="sec-label">기울기(중력) 이동 &amp; 효과</div>
+        <div class="row cols-2">
+          <button type="button" class="seg-btn" id="tiltBtn">기울기 이동: 꺼짐</button>
+          <button type="button" class="seg-btn" id="tiltEdgeBtn">벽 동작: 튕기기</button>
+        </div>
+        <div class="sec-label" id="tiltStatus" style="margin-top:-2px;">센서 상태: 대기</div>
+        <div class="row cols-3" id="returnGroup">
+          <button type="button" class="seg-btn" data-ret="tap">톡2번 복귀</button>
+          <button type="button" class="seg-btn" data-ret="auto">1.5초 자동</button>
+          <button type="button" class="seg-btn" data-ret="stay">빈 화면 유지</button>
+        </div>
+        <div class="row cols-2">
+          <button type="button" class="seg-btn" id="soundBtn">소리: 켜짐</button>
+          <button type="button" class="seg-btn" id="hapticBtn">진동: 켜짐</button>
+        </div>
+        <button type="button" class="seg-btn" id="resetPosBtn">↺ 화면 가운데로 다시 꺼내기</button>
+      </div>
+
+      <div class="sheet-note">
+        <strong>공연 팁</strong><br />
+        • <b>상단 가운데 0.8초 길게 누르기</b> → 이 설정 창 열기<br />
+        • 동전·카드를 <b>화면 끝으로 쓱 밀거나 튕기면</b> 손바닥으로 꺼내는 것처럼 사라져요!<br />
+        • <b>카드 모드</b>에선 카드를 가볍게 <b>두 번 톡톡</b> 누르면 앞↔뒷면(라이더 백)이 뒤집혀요!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+      const SUIT_CHAR = { S: "♠", H: "♥", D: "♦", C: "♣" };
+      const COIN_IMG = {
+        "500": { src: "coin-500.png", base: 130 }, // real 26.5mm
+        "100": { src: "coin-100.png", base: 118 }, // real 24.0mm
+        "50":  { src: "coin-50.png",  base: 106 }  // real 21.6mm
+      };
+
+      // Exact authentic poker pip positions [x%, y%, invert?]
+      const PIPS = {
+        "A":  [[50, 50, false]],
+        "2":  [[50, 14, false], [50, 86, true]],
+        "3":  [[50, 14, false], [50, 50, false], [50, 86, true]],
+        "4":  [[24, 14, false], [76, 14, false], [24, 86, true], [76, 86, true]],
+        "5":  [[24, 14, false], [76, 14, false], [50, 50, false], [24, 86, true], [76, 86, true]],
+        "6":  [[24, 14, false], [76, 14, false], [24, 50, false], [76, 50, false], [24, 86, true], [76, 86, true]],
+        "7":  [[24, 14, false], [76, 14, false], [50, 32, false], [24, 50, false], [76, 50, false], [24, 86, true], [76, 86, true]],
+        "8":  [[24, 14, false], [76, 14, false], [50, 32, false], [24, 50, false], [76, 50, false], [50, 68, true], [24, 86, true], [76, 86, true]],
+        "9":  [[24, 14, false], [76, 14, false], [24, 38, false], [76, 38, false], [50, 50, false], [24, 62, true], [76, 62, true], [24, 86, true], [76, 86, true]],
+        "10": [[24, 14, false], [76, 14, false], [50, 26, false], [24, 38, false], [76, 38, false], [24, 62, true], [76, 62, true], [50, 74, true], [24, 86, true], [76, 86, true]]
+      };
+
+      function readKey(k, fb) {
+        try {
+          const v = localStorage.getItem(k);
+          return v === null ? fb : v;
+        } catch { return fb; }
+      }
+      function writeKey(k, v) {
+        try { localStorage.setItem(k, v); } catch {}
+      }
+
+      let mode = readKey("so_mode", "coin");
+      let coinType = readKey("so_coin", "500");
+      if (!COIN_IMG[coinType]) coinType = "500";
+      let cardSuit = readKey("so_suit", "S");
+      let cardRank = readKey("so_rank", "A");
+      let cardFace = readKey("so_face", "front");
+      let cardBack = readKey("so_back", "red");
+      let sizePct = parseInt(readKey("so_size", "100"), 10) || 100;
+      let bgMode = readKey("so_bg", "black");
+      let bgPhoto = readKey("so_bg_photo", "");
+      let retMode = readKey("so_ret", "tap");
+      let soundOn = readKey("so_sound", "1") === "1";
+      let hapticOn = readKey("so_haptic", "1") === "1";
+      let tiltOn = readKey("so_tilt", "0") === "1";
+      let tiltEdge = readKey("so_tilt_edge", "bounce"); // bounce | vanish
+      let gx = 0, gy = 0; // gravity vector from deviceorientation
+      let tiltBound = false;
+      let tiltGotData = false;
+
+      const stage = document.getElementById("stage");
+      const propWrap = document.getElementById("propWrap");
+      const propHost = document.getElementById("propHost");
+      const tinyTip = document.getElementById("tinyTip");
+      const secretHotspot = document.getElementById("secretHotspot");
+      const secretModal = document.getElementById("secretModal");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const coinBox = document.getElementById("coinBox");
+      const cardBox = document.getElementById("cardBox");
+      const rankSelect = document.getElementById("rankSelect");
+      const sizeSlider = document.getElementById("sizeSlider");
+      const sizeVal = document.getElementById("sizeVal");
+      const bgFileInput = document.getElementById("bgFileInput");
+      const soundBtn = document.getElementById("soundBtn");
+      const hapticBtn = document.getElementById("hapticBtn");
+      const tiltBtn = document.getElementById("tiltBtn");
+      const tiltEdgeBtn = document.getElementById("tiltEdgeBtn");
+      const tiltStatus = document.getElementById("tiltStatus");
+      const resetPosBtn = document.getElementById("resetPosBtn");
+
+      RANKS.forEach((rk) => {
+        const opt = document.createElement("option");
+        opt.value = rk;
+        opt.textContent = rk;
+        rankSelect.appendChild(opt);
+      });
+
+      let audioCtx = null;
+      function playClink(isCard) {
+        if (!soundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          if (isCard) {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(90, now + 0.14);
+            g.gain.setValueAtTime(0.08, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } else {
+            const o1 = audioCtx.createOscillator();
+            const o2 = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o1.type = "sine";
+            o2.type = "triangle";
+            o1.frequency.setValueAtTime(2150, now);
+            o2.frequency.setValueAtTime(3520, now);
+            g.gain.setValueAtTime(0.075, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            o1.connect(g);
+            o2.connect(g);
+            g.connect(audioCtx.destination);
+            o1.start(now);
+            o2.start(now);
+            o1.stop(now + 0.25);
+            o2.stop(now + 0.25);
+          }
+        } catch {}
+      }
+
+      function buzz(ms) {
+        if (!hapticOn) return;
+        try { if (navigator.vibrate) navigator.vibrate(ms || 20); } catch {}
+      }
+
+      let tipTimer = setTimeout(() => tinyTip.classList.add("hidden"), 4000);
+      function hideTip() {
+        tinyTip.classList.add("hidden");
+        if (tipTimer) clearTimeout(tipTimer);
+      }
+
+      let x = 0, y = 0, vx = 0, vy = 0, rot = 0;
+      let dragging = false, vanished = false;
+      let lastPx = 0, lastPy = 0, lastT = 0;
+      let lastTapProp = 0, lastTapEmpty = 0;
+      let autoReturnTimer = null;
+
+      function applyTransform() {
+        const glare = Math.max(-85, Math.min(85, x * 0.45));
+        propWrap.style.setProperty("--glare", glare + "px");
+        propWrap.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${rot}deg)`;
+      }
+
+      function renderProp() {
+        propHost.innerHTML = "";
+        const scale = sizePct / 100;
+
+        if (mode === "coin") {
+          const spec = COIN_IMG[coinType];
+          const px = Math.round(spec.base * scale);
+          const el = document.createElement("div");
+          el.className = "photo-coin";
+          el.style.width = px + "px";
+          el.style.height = px + "px";
+          const img = document.createElement("img");
+          img.src = spec.src;
+          img.alt = coinType + "원 동전";
+          el.appendChild(img);
+          propHost.appendChild(el);
+          applyTransform();
+          return;
+        }
+
+        // Card mode (Poker ratio 5:7 / 63:88)
+        const w = Math.round(220 * scale);
+        const h = Math.round(308 * scale);
+
+        if (cardFace === "back") {
+          if (cardBack === "red" || cardBack === "blue") {
+            const el = document.createElement("div");
+            el.className = "photo-card";
+            el.style.width = w + "px";
+            el.style.height = h + "px";
+            const img = document.createElement("img");
+            img.src = cardBack === "red" ? "back-red.png" : "back-blue.png";
+            img.alt = "바이시클 뒷면";
+            el.appendChild(img);
+            propHost.appendChild(el);
+          } else {
+            const el = document.createElement("div");
+            el.className = "back-gold";
+            el.style.width = w + "px";
+            el.style.height = h + "px";
+            el.style.fontSize = w + "px";
+            el.innerHTML = `<div class="back-gold-inner">✦</div>`;
+            propHost.appendChild(el);
+          }
+          applyTransform();
+          return;
+        }
+
+        // Iconic photorealistic Ace of Spades!
+        if (cardSuit === "S" && cardRank === "A") {
+          const el = document.createElement("div");
+          el.className = "photo-card";
+          el.style.width = w + "px";
+          el.style.height = h + "px";
+          const img = document.createElement("img");
+          img.src = "ace-spades.png";
+          img.alt = "스페이드 에이스";
+          el.appendChild(img);
+          propHost.appendChild(el);
+          applyTransform();
+          return;
+        }
+
+        // Authentic photorealistic Bicycle illustrated court cards (J/Q/K all 12!)
+        if (cardRank === "J" || cardRank === "Q" || cardRank === "K") {
+          const el = document.createElement("div");
+          el.className = "photo-card";
+          el.style.width = w + "px";
+          el.style.height = h + "px";
+          const img = document.createElement("img");
+          img.src = `card-${cardSuit}${cardRank}.png`;
+          img.alt = `${cardRank} ${cardSuit}`;
+          el.appendChild(img);
+          propHost.appendChild(el);
+          applyTransform();
+          return;
+        }
+
+        // Authentic Bicycle-style poker pip face for number cards & A♥♦♣
+        const isRed = cardSuit === "H" || cardSuit === "D";
+        const sc = SUIT_CHAR[cardSuit];
+        const el = document.createElement("div");
+        el.className = "poker-card" + (isRed ? " red" : "");
+        el.style.width = w + "px";
+        el.style.height = h + "px";
+        el.style.fontSize = w + "px";
+
+        const rankCls = cardRank === "10" ? "corner-rank ten" : "corner-rank";
+        let innerHtml = `
+          <div class="corner tl"><span class="${rankCls}">${cardRank}</span><span class="corner-suit">${sc}</span></div>
+          <div class="corner br"><span class="${rankCls}">${cardRank}</span><span class="corner-suit">${sc}</span></div>
+        `;
+
+        const coords = PIPS[cardRank] || PIPS["A"];
+        const pips = coords.map(([px, py, inv]) => {
+          const cls = "pip" + (inv ? " inv" : "") + (cardRank === "A" ? " ace-big" : "");
+          return `<span class="${cls}" style="left:${px}%;top:${py}%;">${sc}</span>`;
+        }).join("");
+        innerHtml += `<div class="pip-layer">${pips}</div>`;
+
+        el.innerHTML = innerHtml;
+        propHost.appendChild(el);
+        applyTransform();
+      }
+
+      function applyBackground() {
+        stage.classList.remove("bg-table");
+        stage.style.backgroundImage = "none";
+        if (bgMode === "table") {
+          stage.classList.add("bg-table");
+        } else if (bgMode === "photo" && bgPhoto) {
+          stage.style.backgroundImage = `url("${bgPhoto}")`;
+        } else {
+          stage.style.backgroundColor = "#000000";
+        }
+      }
+
+      function syncSettingsUI() {
+        coinBox.style.display = mode === "coin" ? "flex" : "none";
+        cardBox.style.display = mode === "card" ? "flex" : "none";
+        document.querySelectorAll("#modeGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === mode);
+        });
+        document.querySelectorAll("#coinTypeGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.coin === coinType);
+        });
+        document.querySelectorAll("#suitGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.suit === cardSuit);
+        });
+        rankSelect.value = cardRank;
+        document.querySelectorAll("#faceGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.face === cardFace);
+        });
+        document.querySelectorAll("#backGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.back === cardBack);
+        });
+        sizeSlider.value = String(sizePct);
+        sizeVal.textContent = sizePct + "%";
+        document.querySelectorAll("#bgGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.bg === bgMode);
+        });
+        document.querySelectorAll("#returnGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ret === retMode);
+        });
+        soundBtn.textContent = "소리: " + (soundOn ? "켜짐" : "꺼짐");
+        soundBtn.classList.toggle("active", soundOn);
+        hapticBtn.textContent = "진동: " + (hapticOn ? "켜짐" : "꺼짐");
+        hapticBtn.classList.toggle("active", hapticOn);
+        tiltBtn.textContent = "기울기 이동: " + (tiltOn ? "켜짐" : "꺼짐");
+        tiltBtn.classList.toggle("active", tiltOn);
+        tiltEdgeBtn.textContent = "벽 동작: " + (tiltEdge === "bounce" ? "튕기기" : "밖으로 사라짐");
+        tiltEdgeBtn.classList.toggle("active", tiltEdge === "vanish");
+        if (!tiltOn) {
+          tiltStatus.textContent = "센서 상태: 꺼짐";
+        } else if (typeof window.DeviceOrientationEvent === "undefined") {
+          tiltStatus.textContent = "센서 상태: 현재 환경 미지원 (단독 웹주소 권장)";
+        } else if (tiltGotData) {
+          tiltStatus.textContent = "센서 상태: 정상 작동 중 ✓";
+        } else {
+          tiltStatus.textContent = "센서 상태: 신호 대기 중 (폰을 살짝 기울여 보세요)";
+        }
+      }
+
+      function onDeviceOrientation(e) {
+        if (!tiltOn) return;
+        const gamma = e.gamma; // left-right tilt (-90..90)
+        const beta = e.beta;   // front-back tilt (-180..180)
+        if (gamma === null && beta === null) return;
+        tiltGotData = true;
+        const dead = 3;
+        const rawX = Math.abs(gamma || 0) < dead ? 0 : (gamma || 0);
+        const rawY = Math.abs(beta || 0) < dead ? 0 : (beta || 0);
+        gx = Math.max(-35, Math.min(35, rawX)) * 0.042;
+        gy = Math.max(-35, Math.min(35, rawY)) * 0.042;
+        if (secretModal.classList.contains("open")) {
+          tiltStatus.textContent = "센서 상태: 정상 작동 중 ✓";
+        }
+      }
+
+      async function enableTiltSensor() {
+        try {
+          if (typeof window.DeviceOrientationEvent !== "undefined" &&
+              typeof window.DeviceOrientationEvent.requestPermission === "function") {
+            const res = await window.DeviceOrientationEvent.requestPermission();
+            if (res !== "granted") {
+              tiltOn = false;
+              writeKey("so_tilt", "0");
+              tiltStatus.textContent = "센서 권한이 거부되었어요";
+              syncSettingsUI();
+              return;
+            }
+          }
+          if (!tiltBound && typeof window.DeviceOrientationEvent !== "undefined") {
+            window.addEventListener("deviceorientation", onDeviceOrientation, true);
+            tiltBound = true;
+          }
+          tiltOn = true;
+          writeKey("so_tilt", "1");
+        } catch {
+          tiltStatus.textContent = "센서 연결 실패 (단독 웹주소 권장)";
+        }
+        syncSettingsUI();
+      }
+
+      function resetProp() {
+        if (autoReturnTimer) { clearTimeout(autoReturnTimer); autoReturnTimer = null; }
+        x = 0; y = 0; vx = 0; vy = 0; rot = 0;
+        vanished = false;
+        propWrap.classList.remove("vanished");
+        applyTransform();
+      }
+
+      function triggerVanish() {
+        if (vanished) return;
+        vanished = true;
+        propWrap.classList.add("vanished");
+        playClink(mode === "card");
+        buzz(30);
+        if (retMode === "auto") {
+          autoReturnTimer = setTimeout(() => {
+            resetProp();
+            playClink(mode === "card");
+          }, 1500);
+        }
+      }
+
+      propWrap.addEventListener("pointerdown", (e) => {
+        hideTip();
+        const now = Date.now();
+        if (mode === "card" && now - lastTapProp < 280) {
+          cardFace = cardFace === "front" ? "back" : "front";
+          writeKey("so_face", cardFace);
+          renderProp();
+          syncSettingsUI();
+          playClink(true);
+          buzz(16);
+          lastTapProp = 0;
+          return;
+        }
+        lastTapProp = now;
+        dragging = true;
+        vx = 0; vy = 0;
+        lastPx = e.clientX;
+        lastPy = e.clientY;
+        lastT = performance.now();
+        propWrap.setPointerCapture(e.pointerId);
+      });
+
+      propWrap.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const now = performance.now();
+        const dt = Math.max(8, now - lastT);
+        const dx = e.clientX - lastPx;
+        const dy = e.clientY - lastPy;
+        x += dx;
+        y += dy;
+        vx = (dx / dt) * 16;
+        vy = (dy / dt) * 16;
+        rot = mode === "card" ? Math.max(-22, Math.min(22, x * 0.06)) : x * 0.4;
+        lastPx = e.clientX;
+        lastPy = e.clientY;
+        lastT = now;
+        applyTransform();
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        const halfW = window.innerWidth * 0.42;
+        const halfH = window.innerHeight * 0.42;
+        if (Math.abs(x) > halfW || Math.abs(y) > halfH || Math.hypot(vx, vy) > 22) {
+          const dirX = Math.abs(vx) > 2 ? Math.sign(vx) : (Math.abs(x) > Math.abs(y) ? Math.sign(x) : 0);
+          const dirY = Math.abs(vy) > 2 ? Math.sign(vy) : (Math.abs(y) >= Math.abs(x) ? Math.sign(y || 1) : 0);
+          vx = dirX * 32;
+          vy = dirY * 32;
+          triggerVanish();
+        }
+      }
+      propWrap.addEventListener("pointerup", endDrag);
+      propWrap.addEventListener("pointercancel", endDrag);
+
+      function animate() {
+        if (!dragging && !vanished) {
+          if (tiltOn) {
+            vx += gx;
+            vy += gy;
+          }
+          if (Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05) {
+            x += vx;
+            y += vy;
+            vx *= tiltOn ? 0.94 : 0.92;
+            vy *= tiltOn ? 0.94 : 0.92;
+            if (mode === "coin") rot += vx * 0.85;
+            else rot = Math.max(-22, Math.min(22, x * 0.06));
+
+            const scale = sizePct / 100;
+            const halfObjW = mode === "coin" ? 65 * scale : 110 * scale;
+            const halfObjH = mode === "coin" ? 65 * scale : 154 * scale;
+            const boundX = Math.max(20, window.innerWidth * 0.5 - halfObjW);
+            const boundY = Math.max(20, window.innerHeight * 0.5 - halfObjH);
+
+            if (tiltOn && tiltEdge === "bounce" && Math.hypot(vx, vy) < 22) {
+              if (x < -boundX) { x = -boundX; vx = -vx * 0.45; }
+              if (x > boundX)  { x = boundX;  vx = -vx * 0.45; }
+              if (y < -boundY) { y = -boundY; vy = -vy * 0.45; }
+              if (y > boundY)  { y = boundY;  vy = -vy * 0.45; }
+              applyTransform();
+            } else {
+              const maxX = window.innerWidth * 0.56;
+              const maxY = window.innerHeight * 0.56;
+              if (Math.abs(x) > maxX || Math.abs(y) > maxY) {
+                triggerVanish();
+              } else {
+                applyTransform();
+              }
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.target !== stage) return;
+        hideTip();
+        const now = Date.now();
+        if (vanished && retMode === "tap" && now - lastTapEmpty < 320) {
+          resetProp();
+          playClink(mode === "card");
+          buzz(20);
+          lastTapEmpty = 0;
+        } else {
+          lastTapEmpty = now;
+        }
+      });
+
+      let lpTimer = null;
+      secretHotspot.addEventListener("pointerdown", () => {
+        if (lpTimer) clearTimeout(lpTimer);
+        lpTimer = setTimeout(() => {
+          lpTimer = null;
+          syncSettingsUI();
+          secretModal.classList.add("open");
+          buzz(25);
+        }, 800);
+      });
+      const cancelLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+      secretHotspot.addEventListener("pointerup", cancelLp);
+      secretHotspot.addEventListener("pointerleave", cancelLp);
+      secretHotspot.addEventListener("pointercancel", cancelLp);
+
+      closeModalBtn.addEventListener("click", () => secretModal.classList.remove("open"));
+      secretModal.addEventListener("click", (e) => {
+        if (e.target === secretModal) secretModal.classList.remove("open");
+      });
+
+      document.querySelectorAll("#modeGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          mode = b.dataset.mode;
+          writeKey("so_mode", mode);
+          resetProp();
+          renderProp();
+          syncSettingsUI();
+        });
+      });
+      document.querySelectorAll("#coinTypeGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          coinType = b.dataset.coin;
+          writeKey("so_coin", coinType);
+          renderProp();
+          syncSettingsUI();
+        });
+      });
+      document.querySelectorAll("#suitGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          cardSuit = b.dataset.suit;
+          writeKey("so_suit", cardSuit);
+          cardFace = "front";
+          writeKey("so_face", "front");
+          renderProp();
+          syncSettingsUI();
+        });
+      });
+      rankSelect.addEventListener("change", (e) => {
+        cardRank = e.target.value;
+        writeKey("so_rank", cardRank);
+        cardFace = "front";
+        writeKey("so_face", "front");
+        renderProp();
+        syncSettingsUI();
+      });
+      document.querySelectorAll("#faceGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          cardFace = b.dataset.face;
+          writeKey("so_face", cardFace);
+          renderProp();
+          syncSettingsUI();
+        });
+      });
+      document.querySelectorAll("#backGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          cardBack = b.dataset.back;
+          writeKey("so_back", cardBack);
+          cardFace = "back";
+          writeKey("so_face", "back");
+          renderProp();
+          syncSettingsUI();
+        });
+      });
+      sizeSlider.addEventListener("input", (e) => {
+        sizePct = parseInt(e.target.value, 10);
+        sizeVal.textContent = sizePct + "%";
+        writeKey("so_size", String(sizePct));
+        renderProp();
+      });
+      document.querySelectorAll("#bgGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          bgMode = b.dataset.bg;
+          writeKey("so_bg", bgMode);
+          applyBackground();
+          syncSettingsUI();
+        });
+      });
+      bgFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            bgPhoto = String(reader.result || "");
+            bgMode = "photo";
+            writeKey("so_bg", "photo");
+            writeKey("so_bg_photo", bgPhoto);
+            applyBackground();
+            syncSettingsUI();
+          } catch {}
+        };
+        reader.readAsDataURL(file);
+      });
+      document.querySelectorAll("#returnGroup .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          retMode = b.dataset.ret;
+          writeKey("so_ret", retMode);
+          syncSettingsUI();
+        });
+      });
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        writeKey("so_sound", soundOn ? "1" : "0");
+        syncSettingsUI();
+      });
+      hapticBtn.addEventListener("click", () => {
+        hapticOn = !hapticOn;
+        writeKey("so_haptic", hapticOn ? "1" : "0");
+        syncSettingsUI();
+      });
+      tiltBtn.addEventListener("click", () => {
+        if (tiltOn) {
+          tiltOn = false;
+          gx = 0; gy = 0;
+          writeKey("so_tilt", "0");
+          syncSettingsUI();
+        } else {
+          enableTiltSensor();
+        }
+      });
+      tiltEdgeBtn.addEventListener("click", () => {
+        tiltEdge = tiltEdge === "bounce" ? "vanish" : "bounce";
+        writeKey("so_tilt_edge", tiltEdge);
+        syncSettingsUI();
+      });
+      resetPosBtn.addEventListener("click", () => {
+        resetProp();
+        secretModal.classList.remove("open");
+      });
+
+      if (tiltOn && typeof window.DeviceOrientationEvent !== "undefined" &&
+          typeof window.DeviceOrientationEvent.requestPermission !== "function") {
+        window.addEventListener("deviceorientation", onDeviceOrientation, true);
+        tiltBound = true;
+      }
+
+      applyBackground();
+      renderProp();
+      syncSettingsUI();
+    })();
+  </script>
+</body>
+</html>
