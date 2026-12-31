@@ -1142,12 +1142,12 @@
   }
 
   function handleEquals() {
-    // 1·2번 모드 장전 상태이거나 3번 모드에서 폴백이 필요한 경우: 예언 숫자 출력!
+    // 1·2번 모드 장전 상태이거나 3번 모드에서 "+" 2회 이상 진행 후 폴백이 필요한 경우: 예언 숫자 출력!
     const shouldForce =
       cfg.armed && (
         cfg.mode === "force" ||
         cfg.mode === "datetime" ||
-        (cfg.mode === "hijack" && operator !== null)
+        (cfg.mode === "hijack" && operator === "+" && addChainCount >= 2)
       );
 
     if (shouldForce) {
