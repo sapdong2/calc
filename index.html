@@ -280,15 +280,18 @@
   }
   html[data-theme="galaxy"] .display-area {
     justify-content: flex-start;
-    padding: 36px 2px 12px;
-    min-height: 160px;
+    padding: 46px 4px 12px;
+    min-height: 190px;
   }
   html[data-theme="galaxy"] .expression {
     order: 2;
-    margin-top: 8px;
+    margin-top: 38px;
     margin-bottom: 0;
-    font-size: 18px;
-    color: rgba(44, 44, 46, 0.48);
+    font-size: 26px;
+    font-weight: 400;
+    color: rgba(44, 44, 46, 0.56);
+    min-height: 34px;
+    letter-spacing: -0.3px;
   }
   html[data-theme="galaxy"] .result-wrap {
     order: 1;
@@ -296,14 +299,17 @@
   }
   html[data-theme="galaxy"] .result {
     color: #2c2c2e;
-    font-size: clamp(42px, 12.5vw, 54px);
+    font-size: clamp(38px, 11.5vw, 48px);
     font-weight: 400;
-    letter-spacing: -0.8px;
+    letter-spacing: -0.6px;
     display: inline-flex;
     align-items: center;
     gap: 1px;
   }
-  html[data-theme="galaxy"] .result::after {
+  html[data-theme="galaxy"] .result .op-green {
+    color: #2eb869;
+  }
+  html[data-theme="galaxy"] .result.galaxy-caret::after {
     content: "";
     display: inline-block;
     width: 2px;
@@ -1026,12 +1032,57 @@
     stealthDot.classList.toggle("on", cfg.armed && cfg.hintDot);
   }
 
+  function fitGalaxyFont(text) {
+    const len = text.replace(/,/g, "").length;
+    if (len <= 8) return 46;
+    if (len <= 11) return 38;
+    if (len <= 14) return 32;
+    if (len <= 18) return 26;
+    return 22;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderGalaxyFormulaHtml(text) {
+    return escapeHtml(text).replace(/[+−×÷]/g, op => `<span class="op-green">${op}</span>`);
+  }
+
   function render() {
     const formatted = formatNumber(current);
-    resultEl.textContent = formatted;
-    resultEl.style.fontSize = `${fitFont(formatted)}px`;
-    exprEl.textContent = expressionText;
-    clearKey.textContent = cfg.theme === "galaxy"
+    const isGalaxy = cfg.theme === "galaxy";
+
+    if (isGalaxy && operator !== null && !justEvaluated) {
+      // 갤럭시 One UI 입력 중: 상단에 초록 연산자 수식(2+2+5), 하단에 회색 실시간 합계(9)
+      const joinedParts = formulaParts.join("");
+      const displayFormula = waitingForOperand ? joinedParts : `${joinedParts}${formatted}`;
+      resultEl.innerHTML = renderGalaxyFormulaHtml(displayFormula);
+      resultEl.style.fontSize = `${fitGalaxyFont(displayFormula)}px`;
+      resultEl.classList.add("galaxy-caret");
+
+      if (!waitingForOperand && previous !== null) {
+        const previewVal = calcOp(previous, Number(current), operator);
+        const previewStr = isFinite(previewVal) ? formatNumber(cleanFloat(previewVal)) : "";
+        exprEl.textContent = previewStr;
+      } else {
+        exprEl.textContent = "";
+      }
+    } else if (isGalaxy) {
+      // 갤럭시 대기 / '=' 결과 화면
+      resultEl.textContent = formatted;
+      resultEl.style.fontSize = `${fitGalaxyFont(formatted)}px`;
+      resultEl.classList.toggle("galaxy-caret", !justEvaluated);
+      exprEl.textContent = justEvaluated ? expressionText.replace(/\s+/g, "") : "";
+    } else {
+      // 아이폰 iOS 테마 (기존 그대로)
+      resultEl.textContent = formatted;
+      resultEl.style.fontSize = `${fitFont(formatted)}px`;
+      resultEl.classList.remove("galaxy-caret");
+      exprEl.textContent = expressionText;
+    }
+
+    clearKey.textContent = isGalaxy
       ? "C"
       : ((current === "0" && previous === null && !operator) ? "AC" : "C");
 
