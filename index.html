@@ -309,6 +309,9 @@
   html[data-theme="galaxy"] .result .op-green {
     color: #2eb869;
   }
+  html[data-theme="galaxy"] .result.galaxy-result-green {
+    color: #2eb869;
+  }
   html[data-theme="galaxy"] .result.galaxy-caret::after {
     content: "";
     display: inline-block;
@@ -1054,12 +1057,13 @@
     const isGalaxy = cfg.theme === "galaxy";
 
     if (isGalaxy && operator !== null && !justEvaluated) {
-      // 갤럭시 One UI 입력 중: 상단에 초록 연산자 수식(2+2+5), 하단에 회색 실시간 합계(9)
+      // 갤럭시 One UI 입력 중: 상단에 초록 연산자 수식(232+232) + 초록 커서, 하단에 회색 실시간 합계(464)
       const joinedParts = formulaParts.join("");
       const displayFormula = waitingForOperand ? joinedParts : `${joinedParts}${formatted}`;
       resultEl.innerHTML = renderGalaxyFormulaHtml(displayFormula);
       resultEl.style.fontSize = `${fitGalaxyFont(displayFormula)}px`;
       resultEl.classList.add("galaxy-caret");
+      resultEl.classList.remove("galaxy-result-green");
 
       if (!waitingForOperand && previous !== null) {
         const previewVal = calcOp(previous, Number(current), operator);
@@ -1069,16 +1073,17 @@
         exprEl.textContent = "";
       }
     } else if (isGalaxy) {
-      // 갤럭시 대기 / '=' 결과 화면
+      // 갤럭시 대기 / '=' 결과 화면 ('=' 직후: 초록 결과 숫자 + 초록 커서 유지 + 하단 식 비움)
       resultEl.textContent = formatted;
       resultEl.style.fontSize = `${fitGalaxyFont(formatted)}px`;
-      resultEl.classList.toggle("galaxy-caret", !justEvaluated);
-      exprEl.textContent = justEvaluated ? expressionText.replace(/\s+/g, "") : "";
+      resultEl.classList.add("galaxy-caret");
+      resultEl.classList.toggle("galaxy-result-green", justEvaluated);
+      exprEl.textContent = "";
     } else {
       // 아이폰 iOS 테마 (기존 그대로)
       resultEl.textContent = formatted;
       resultEl.style.fontSize = `${fitFont(formatted)}px`;
-      resultEl.classList.remove("galaxy-caret");
+      resultEl.classList.remove("galaxy-caret", "galaxy-result-green");
       exprEl.textContent = expressionText;
     }
 
