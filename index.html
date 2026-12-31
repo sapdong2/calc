@@ -253,11 +253,15 @@
     --text-dim: rgba(44, 44, 46, 0.5);
     --btn-size: min(calc((min(100vw, 430px) - 56px - 42px) / 4), calc((100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 76px);
   }
-  html[data-theme="galaxy"] body,
+  html[data-theme="galaxy"] body {
+    background: #f8f9fa;
+    color: #2c2c2e;
+    padding: 0;
+  }
   html[data-theme="galaxy"] .calc-shell {
     background: #f8f9fa;
     color: #2c2c2e;
-    padding: calc(14px + env(safe-area-inset-top)) 28px calc(22px + env(safe-area-inset-bottom));
+    padding: calc(14px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
   }
   html[data-theme="galaxy"] .stealth-dot {
     background: rgba(46, 184, 105, 0.45);
@@ -306,14 +310,31 @@
     color: #2eb869;
   }
   html[data-theme="galaxy"] .keypad {
-    row-gap: 14px;
-    column-gap: 14px;
-    max-width: calc(var(--btn-size) * 4 + 42px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    row-gap: 12px;
+    column-gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    justify-content: stretch;
   }
   html[data-theme="galaxy"] .key {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-width: 80px;
+    max-height: 80px;
+    justify-self: center;
     border: none;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     font-family: "Roboto", "Pretendard", -apple-system, sans-serif;
+    font-size: clamp(24px, 7.2vw, 31px);
+  }
+  html[data-theme="galaxy"] .key svg {
+    width: 38%;
+    height: 38%;
   }
   html[data-theme="galaxy"] .key:active,
   html[data-theme="galaxy"] .key.pressed {
