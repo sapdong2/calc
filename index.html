@@ -251,17 +251,19 @@
     --bg: #f8f9fa;
     --text: #2c2c2e;
     --text-dim: rgba(44, 44, 46, 0.5);
+    --btn-size: min(calc((min(100vw, 430px) - 56px - 42px) / 4), calc((100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 5), 76px);
   }
   html[data-theme="galaxy"] body,
   html[data-theme="galaxy"] .calc-shell {
     background: #f8f9fa;
     color: #2c2c2e;
+    padding: calc(14px + env(safe-area-inset-top)) 28px calc(22px + env(safe-area-inset-bottom));
   }
   html[data-theme="galaxy"] .stealth-dot {
     background: rgba(46, 184, 105, 0.45);
   }
   html[data-theme="galaxy"] .top-chrome {
-    padding: 6px 8px 0;
+    padding: 4px 0 0;
   }
   html[data-theme="galaxy"] .chrome-btn {
     width: 38px;
@@ -276,14 +278,52 @@
     align-items: center;
     gap: 10px;
   }
+  html[data-theme="galaxy"] .display-area {
+    justify-content: flex-start;
+    padding: 36px 2px 12px;
+    min-height: 160px;
+  }
+  html[data-theme="galaxy"] .expression {
+    order: 2;
+    margin-top: 8px;
+    margin-bottom: 0;
+    font-size: 18px;
+    color: rgba(44, 44, 46, 0.48);
+  }
+  html[data-theme="galaxy"] .result-wrap {
+    order: 1;
+    align-items: center;
+  }
   html[data-theme="galaxy"] .result {
     color: #2c2c2e;
+    font-size: clamp(42px, 12.5vw, 54px);
     font-weight: 400;
-    letter-spacing: -1px;
+    letter-spacing: -0.8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+  }
+  html[data-theme="galaxy"] .result::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1.08em;
+    background: #2eb869;
+    border-radius: 1px;
+    animation: galaxyCaret 1.05s steps(1, end) infinite;
+  }
+  @keyframes galaxyCaret {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  html[data-theme="galaxy"] .keypad {
+    row-gap: 14px;
+    column-gap: 14px;
+    max-width: calc(var(--btn-size) * 4 + 42px);
   }
   html[data-theme="galaxy"] .key {
     border: none;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     font-family: "Roboto", "Pretendard", -apple-system, sans-serif;
   }
   html[data-theme="galaxy"] .key:active,
