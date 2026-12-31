@@ -284,14 +284,7 @@
     min-height: 190px;
   }
   html[data-theme="galaxy"] .expression {
-    order: 2;
-    margin-top: 38px;
-    margin-bottom: 0;
-    font-size: 26px;
-    font-weight: 400;
-    color: rgba(44, 44, 46, 0.56);
-    min-height: 34px;
-    letter-spacing: -0.3px;
+    display: none;
   }
   html[data-theme="galaxy"] .result-wrap {
     order: 1;
@@ -1044,21 +1037,14 @@
     const isGalaxy = cfg.theme === "galaxy";
 
     if (isGalaxy && operator !== null && !justEvaluated) {
-      // 갤럭시 One UI 입력 중: 상단에 초록 연산자 수식(232+232) + 초록 커서, 하단에 회색 실시간 합계(464)
+      // 갤럭시 One UI 입력 중: 상단에 초록 연산자 수식(232+232), 하단 회색 줄 숨김
       const joinedParts = formulaParts.join("");
       const displayFormula = waitingForOperand ? joinedParts : `${joinedParts}${formatted}`;
       resultEl.innerHTML = renderGalaxyFormulaHtml(displayFormula);
       resultEl.style.fontSize = `${fitGalaxyFont(displayFormula)}px`;
       resultEl.classList.add("galaxy-caret");
       resultEl.classList.remove("galaxy-result-green");
-
-      if (!waitingForOperand && previous !== null) {
-        const previewVal = calcOp(previous, Number(current), operator);
-        const previewStr = isFinite(previewVal) ? formatNumber(cleanFloat(previewVal)) : "";
-        exprEl.textContent = previewStr;
-      } else {
-        exprEl.textContent = "";
-      }
+      exprEl.textContent = "";
     } else if (isGalaxy) {
       // 갤럭시 대기 / '=' 결과 화면 ('=' 직후: 초록 결과 숫자 + 초록 커서 유지 + 하단 식 비움)
       resultEl.textContent = formatted;
