@@ -9,9 +9,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="계산기">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%231c1c1e'/%3E%3Crect x='26' y='24' width='140' height='40' rx='10' fill='%23000000'/%3E%3Ccircle cx='48' cy='96' r='16' fill='%23505050'/%3E%3Ccircle cx='96' cy='96' r='16' fill='%23505050'/%3E%3Ccircle cx='144' cy='96' r='16' fill='%23ff9f0a'/%3E%3Ccircle cx='48' cy='140' r='16' fill='%23505050'/%3E%3Ccircle cx='96' cy='140' r='16' fill='%23505050'/%3E%3Ccircle cx='144' cy='140' r='16' fill='%23ff9f0a'/%3E%3C/svg%3E">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>계산기</title>
 <style>
   :root {
@@ -801,6 +798,13 @@
         </div>
         <button id="hintDotSwitch" class="switch" role="switch" aria-checked="true"></button>
       </div>
+      <div class="toggle-row">
+        <div class="toggle-text">
+          <strong>클릭 진동 (햅틱)</strong>
+          <span>버튼이나 빈 곳을 누를 때마다 가벼운 진동이 울려요.</span>
+        </div>
+        <button id="keyVibrateSwitch" class="switch" role="switch" aria-checked="true"></button>
+      </div>
 
       <div class="field-label">계산기 디자인</div>
       <div class="theme-grid">
@@ -831,7 +835,8 @@
     hintDot: "calc_magic_hintdot",    // '1' | '0'
     hijackUseNow: "calc_magic_hijack_now", // '1' | '0'
     theme: "calc_magic_theme",             // 'iphone' | 'galaxy'
-    timeOffset: "calc_magic_time_offset"   // 'auto' | '0' | '1' | '2'
+    timeOffset: "calc_magic_time_offset",  // 'auto' | '0' | '1' | '2'
+    keyVibrate: "calc_magic_key_vibrate"   // '1' | '0'
   };
 
   function readSetting(key, fallback) {
@@ -859,7 +864,8 @@
     hintDot: readSetting(KEYS.hintDot, "1") === "1",
     hijackUseNow: readSetting(KEYS.hijackUseNow, "1") === "1",
     theme: readSetting(KEYS.theme, "iphone"),
-    timeOffset: readSetting(KEYS.timeOffset, "auto")
+    timeOffset: readSetting(KEYS.timeOffset, "auto"),
+    keyVibrate: readSetting(KEYS.keyVibrate, "1") === "1"
   };
 
   function applyTheme(theme) {
@@ -906,6 +912,7 @@
   const datetimeFormatSection = document.getElementById("datetimeFormatSection");
   const autoDisarmSwitch = document.getElementById("autoDisarmSwitch");
   const hintDotSwitch = document.getElementById("hintDotSwitch");
+  const keyVibrateSwitch = document.getElementById("keyVibrateSwitch");
   const saveSecretBtn = document.getElementById("saveSecretBtn");
 
   function pad2(n) {
@@ -1264,6 +1271,7 @@
       skipNextDisplayClick = false;
       return;
     }
+    if (cfg.keyVibrate) vibrate(14);
     inputDigit("0");
   });
 
@@ -1273,6 +1281,7 @@
         btn.dataset.skipClick = "";
         return;
       }
+      if (cfg.keyVibrate) vibrate(14);
       const act = btn.dataset.action;
       // 3번 모드(가짜 입력) 진행 중: `=` 실수 터치까지 포함해 모든 버튼이 다음 숫자 입력으로 처리!
       if (isHijackTyping()) {
@@ -1385,6 +1394,8 @@
     autoDisarmSwitch.setAttribute("aria-checked", String(cfg.autoDisarm));
     hintDotSwitch.classList.toggle("on", cfg.hintDot);
     hintDotSwitch.setAttribute("aria-checked", String(cfg.hintDot));
+    keyVibrateSwitch.classList.toggle("on", cfg.keyVibrate);
+    keyVibrateSwitch.setAttribute("aria-checked", String(cfg.keyVibrate));
     document.querySelectorAll("[data-theme-opt]").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.themeOpt === cfg.theme);
     });
@@ -1468,6 +1479,12 @@
     syncSheetUI();
   });
 
+  keyVibrateSwitch.addEventListener("click", () => {
+    cfg.keyVibrate = !cfg.keyVibrate;
+    if (cfg.keyVibrate) vibrate(18);
+    syncSheetUI();
+  });
+
   document.querySelectorAll("[data-theme-opt]").forEach(btn => {
     btn.addEventListener("click", () => {
       cfg.theme = btn.dataset.themeOpt;
@@ -1488,6 +1505,7 @@
     writeSetting(KEYS.hijackUseNow, cfg.hijackUseNow ? "1" : "0");
     writeSetting(KEYS.theme, cfg.theme);
     writeSetting(KEYS.timeOffset, cfg.timeOffset);
+    writeSetting(KEYS.keyVibrate, cfg.keyVibrate ? "1" : "0");
     applyTheme(cfg.theme);
     resetHijack();
     closeSecretSettings();
